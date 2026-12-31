@@ -1,0 +1,25 @@
+name: May IPA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen generate
+          xcodebuild -project May.xcodeproj -target May -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" build
+          mkdir Payload
+          cp -R build/Release-iphoneos/May.app Payload/
+          test -d Payload/May.app/PlugIns/MayKeys.appex
+          test -s Payload/May.app/PlugIns/MayKeys.appex/telex.js
+          zip -qr May-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: May-unsigned
+          path: May-unsigned.ipa
