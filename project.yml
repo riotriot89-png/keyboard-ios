@@ -1,0 +1,44 @@
+name: May
+options:
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  SWIFT_VERSION: "5.0"
+  CURRENT_PROJECT_VERSION: 1
+  MARKETING_VERSION: "1.0"
+  TARGETED_DEVICE_FAMILY: "1"
+targets:
+  May:
+    type: application
+    platform: iOS
+    sources: [Host]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: vn.example.maykey
+      GENERATE_INFOPLIST_FILE: YES
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+      INFOPLIST_KEY_CFBundleDisplayName: Mây
+    dependencies:
+      - target: MayKeys
+        embed: true
+  MayKeys:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Keys/Keyboard.swift
+      - path: Keys/telex.js
+        buildPhase: resources
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: vn.example.maykey.keys
+      SKIP_INSTALL: YES
+    info:
+      path: Keys/Info.plist
+      properties:
+        CFBundleDisplayName: Mây
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).Keyboard
+          NSExtensionAttributes:
+            IsASCIICapable: true
+            PrimaryLanguage: vi-VN
+            PrefersRightToLeft: false
+            RequestsOpenAccess: false
